@@ -64,12 +64,14 @@ C.authors.forEach((name,i)=>{
     const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener noreferrer';
     link.textContent=name;e.append(link);
   }else{e.textContent=name;}
-  if(name==='Xue Yang'){const s=document.createElement('sup');s.className='corresponding';s.textContent='†';e.append(s);}
+  if(C.showCorrespondingAuthor && name==='Xue Yang'){const s=document.createElement('sup');s.className='corresponding';s.textContent='†';e.append(s);}
   if(i<C.authors.length-1)e.append(',');
   byline.append(e,document.createTextNode(' '));
 });
 $('#authors').append(byline);
-const note=document.createElement('div');note.className='fine';note.textContent='† Corresponding author';$('#authors').append(note);
+if(C.showCorrespondingAuthor){
+  const note=document.createElement('div');note.className='fine';note.textContent='† Corresponding author';$('#authors').append(note);
+}
 const filmPlayer=$('#demo-video');
 if(filmPlayer){
   let visible=false, manualPause=false, autoPausing=false, requested=false;

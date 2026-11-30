@@ -1,6 +1,8 @@
 window.CONTROL_EARTH={
 title:'ControlEarth: Controllable Ultra-High-Resolution Image Generation for Earth Observation',
-authors:['Ziqi Ye','Zepeng Xin','Zhen Zou','Danfeng Li','Ziyang Gong','Hongruixuan Chen','Di Wang','Xiaoxing Hu','Dongshuo Yin','Zhihang Zhong','Yue Zhou','Xiangyong Cao','Xue Yang','Yansheng Li','Haipeng Wang','Haifeng Li','Junchi Yan'],
+authors:['Ziqi Ye','Zepeng Xin','Zhen Zou','Danfeng Li','Ziyang Gong','Hongruixuan Chen','Di Wang','Xiaoxing Hu','Dongshuo Yin','Zhihang Zhong','Yue Zhou','Xiangyong Cao','Xue Yang','Yansheng Li','Haifeng Li','Feng Xu','Haipeng Wang','Junchi Yan'],
+// 暂不显示通讯作者标记；改为 true 即可同时恢复 Xue Yang 姓名后的 † 和名单下方的说明。
+showCorrespondingAuthor:false,
 authorLinks:{
   'Ziqi Ye':'https://scholar.google.com/citations?hl=zh-CN&user=GA0gV5cAAAAJ',
   'Zepeng Xin':'https://scholar.google.com/citations?user=bAJIGTcAAAAJ',
@@ -16,6 +18,7 @@ authorLinks:{
   'Yansheng Li':'https://scholar.google.com/citations?user=wn9hc6UAAAAJ',
   'Haipeng Wang':'https://scholar.google.com/citations?hl=en&user=Uvrkb7EAAAAJ',
   'Haifeng Li':'https://scholar.google.com/citations?user=51p_SJAAAAAJ',
+  'Feng Xu':'https://scholar.google.com/citations?user=i-N1K9oAAAAJ&hl=en',
   'Junchi Yan':'https://scholar.google.com/citations?user=ga230VoAAAAJ',
 },
 resources:{Paper:null,Code:null,Dataset:null,Model:null},
