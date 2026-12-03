@@ -4,7 +4,7 @@ authors:['Ziqi Ye','Zepeng Xin','Zhen Zou','Danfeng Li','Ziyang Gong','Hongruixu
 // 暂不显示通讯作者标记；改为 true 即可同时恢复 Xue Yang 姓名后的 † 和名单下方的说明。
 showCorrespondingAuthor:false,
 authorLinks:{
-  'Ziqi Ye':'https://scholar.google.com/citations?hl=zh-CN&user=GA0gV5cAAAAJ',
+  'Ziqi Ye':'https://conquer997.github.io/',
   'Zepeng Xin':'https://scholar.google.com/citations?user=bAJIGTcAAAAJ',
   'Ziyang Gong':'https://cuzyoung.github.io/ZiyangGong.github.io/',
   'Hongruixuan Chen':'https://chrx97.com/',
