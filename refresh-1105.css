@@ -8,6 +8,7 @@
 .hero nav div a{font-size:12px}.hero nav div{gap:29px}
 .hero-core{max-width:1180px;grid-template-columns:46% 54%;padding:82px 28px 155px;gap:12px}
 .hero .logo-stage{max-width:450px;filter:none;isolation:isolate}
+.hero #logo-retry:not([hidden]){position:absolute;bottom:3%;left:50%;transform:translateX(-50%);z-index:2;border:1px solid #86afd8;border-radius:1rem;padding:.35rem .9rem;background:#11233b;color:white;font:inherit;font-size:.85rem;cursor:pointer}
 .logo-stage .logo-video{border-radius:0;mix-blend-mode:lighten;
  -webkit-mask-image:linear-gradient(to right,transparent,#000 10%,#000 90%,transparent),linear-gradient(to bottom,transparent,#000 4%,#000 90%,transparent);
  -webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 10%,#000 90%,transparent),linear-gradient(to bottom,transparent,#000 4%,#000 90%,transparent);mask-composite:intersect}

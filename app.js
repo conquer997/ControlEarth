@@ -17,7 +17,7 @@ if(initialAnchor){
   // Browsers may briefly report the top visible before restoring the fragment.
   const arrival=new IntersectionObserver(([e])=>{if(e.isIntersecting)unlock();});
   const events=new AbortController();
-  function unlock(){arrival.disconnect();events.abort();initialAnchor=null;}
+  function unlock(){arrival.disconnect();events.abort();initialAnchor=null;requestAnimationFrame(recheckHero);}
   arrival.observe(initialAnchor);
   for(const type of ['hashchange','wheel','touchstart','keydown'])window.addEventListener(type,unlock,{signal:events.signal,passive:true});
 }
@@ -28,18 +28,111 @@ logoVideos.forEach(v=>{v.muted=true;v.defaultMuted=true;v.addEventListener('load
 function syncLogoPlayback(){
   const play=logoPlaying&&!document.hidden&&heroVisible&&!filmHasPriority;
   logoVideos.forEach(v=>{
+    if(homeHero){heroPlayback.update(play);return;}
     if(play){
       if(!v.hasAttribute('src'))v.src=phonePage?v.dataset.mobileSrc:v.dataset.desktopSrc;
       if(v.paused)v.play().catch(()=>{});
     }else{
       v.pause();
-      if(homeHero&&(!heroVisible||filmHasPriority)&&v.hasAttribute('src')){
-        const b=v.buffered,complete=b.length===1&&b.start(0)<.08&&b.end(0)>=v.duration-.08;
-        if(!complete){if(v.currentTime>0)resumeAt.set(v,v.currentTime);v.removeAttribute('src');v.load();}
-      }
     }
   });
 }
+// The homepage and the standalone animation preview have independent controls.
+const heroPlayback=homeHero&&createHeroPlayback(homeHero.querySelector('.logo-video'));
+function createHeroPlayback(v){
+  const film=document.querySelector('#demo-video'),button=$('#logo-retry');
+  let src=phonePage?v.dataset.mobileSrc:v.dataset.desktopSrc;
+  let active=false,blocked=false,pending=false,tries=0,epoch=0,retry=0,probe=0,pressure=0;
+  let frame=0,awayAt=0,lastFrame=0,lastTime=-1,healthyAt=0,bufferEnd=0,lastBytes=0;
+  const now=()=>performance.now();
+  const inView=()=>{const r=v.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight;};
+  function clearRetry(){clearTimeout(retry);retry=0;}
+  function clearPressure(){clearTimeout(pressure);pressure=0;}
+  function stopFrames(){if(frame)v.cancelVideoFrameCallback(frame);frame=0;}
+  function markFrame(t){
+    if(t===lastTime)return;
+    if(retry&&!v.error)clearRetry();
+    if(!healthyAt||now()-lastFrame>1200)healthyAt=now();
+    lastTime=t;lastFrame=now();
+    if(lastFrame-healthyAt>8000)tries=0;
+  }
+  function watchFrames(){
+    if(frame||!active||blocked||!v.requestVideoFrameCallback)return;
+    frame=v.requestVideoFrameCallback((_,meta)=>{frame=0;markFrame(meta.mediaTime);watchFrames();});
+  }
+  function resetWatch(){lastFrame=lastBytes=now();healthyAt=0;lastTime=-1;bufferEnd=0;}
+  function cancelPending(){++epoch;pending=false;clearRetry();}
+  function manual(){cancelPending();blocked=true;stopFrames();button.hidden=false;}
+  function start(){
+    if(!active||blocked||pending)return;
+    if(!v.hasAttribute('src'))v.src=src;
+    if(v.error){recover();return;}
+    watchFrames();
+    if(!v.paused)return;
+    const id=epoch;pending=true;
+    v.play().then(()=>{if(epoch===id)pending=false;},err=>{
+      if(epoch!==id)return;pending=false;if(!active||err.name==='AbortError')return;
+      if(err.name==='NotAllowedError')manual();else recover();
+    });
+  }
+  function reload(){
+    cancelPending();stopFrames();resetWatch();
+    if(v.currentTime>0)resumeAt.set(v,v.currentTime);
+    if(v.getAttribute('src')!==src)v.src=src;else v.load();
+    start();
+  }
+  function recover(){
+    if(!active||blocked||retry||!inView())return;
+    if(tries>=2){manual();return;}
+    retry=setTimeout(()=>{retry=0;if(!active||blocked||!inView())return;
+      ++tries;if(tries===2)src=v.dataset.mobileSrc;
+      reload();
+    },tries?1000:350);
+  }
+  function check(){
+    if(!active||blocked||!inView()){resetWatch();return;}
+    if(!v.requestVideoFrameCallback)markFrame(v.currentTime);
+    const end=v.buffered.length?v.buffered.end(v.buffered.length-1):0;
+    if(end>bufferEnd+.05){lastBytes=now();bufferEnd=end;}
+    const age=now()-lastFrame;
+    // Allow slow but productive transfers extra time before replacing the source.
+    if(v.error||(age>6500&&(now()-lastBytes>3000||age>12000)))recover();
+    else if(v.paused&&!pending)start();
+  }
+  function considerRelease(){
+    if(active||pressure||!film||film.paused||film.readyState>=3||document.hidden)return;
+    pressure=setTimeout(()=>{pressure=0;
+      const r=film.getBoundingClientRect();
+      if(active||document.hidden||r.bottom<=0||r.top>=innerHeight||film.paused||film.seeking||
+         film.readyState>=3||v.networkState!==v.NETWORK_LOADING)return;
+      const b=v.buffered;if(b.length===1&&b.start(0)<.08&&b.end(0)>=v.duration-.08)return;
+      if(v.currentTime>0)resumeAt.set(v,v.currentTime);
+      v.removeAttribute('src');v.load();
+    },Math.max(2200,awayAt+8000-now()));
+  }
+  film?.addEventListener('waiting',considerRelease);
+  film?.addEventListener('playing',clearPressure);
+  film?.addEventListener('pause',clearPressure);
+  v.addEventListener('error',recover);
+  button.addEventListener('click',()=>{if(!active)return;blocked=false;tries=0;button.hidden=true;
+    if(v.error||!v.paused)reload();else{cancelPending();resetWatch();start();}
+  });
+  return {update(want){
+    if(!want){
+      if(active){awayAt=now();cancelPending();stopFrames();clearInterval(probe);probe=0;}
+      active=false;blocked=false;button.hidden=true;v.pause();return;
+    }
+    if(!active){active=true;clearPressure();tries=0;resetWatch();probe=setInterval(check,1000);}
+    start();
+  }};
+}
+function recheckHero(){
+  if(!homeHero)return;
+  const r=homeHero.getBoundingClientRect();heroVisible=!initialAnchor&&r.bottom>0&&r.top<innerHeight;
+  if(heroVisible&&scrollY<4&&!jumpPending)filmHasPriority=false;
+  syncLogoPlayback();
+}
+addEventListener('pageshow',recheckHero);
 function prioritizeFilm(){if(!filmHasPriority){filmHasPriority=true;syncLogoPlayback();}}
 function renderLogo(){const t=logoVideos[0]?.currentTime||0;const seek=$('#logo-seek');if(seek)seek.value=t;const time=$('#logo-time');if(time)time.textContent=t.toFixed(1)+' / 24.0 s';}
 function resetLogo(){logoVideos.forEach(v=>{v.currentTime=0;});renderLogo();}
