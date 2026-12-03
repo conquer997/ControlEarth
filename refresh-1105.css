@@ -120,3 +120,7 @@
 @media(max-width:767px){.hero h1{margin-inline:auto}.demo-section{padding-top:30px}.authors .author-line{column-gap:.55em}}
 @media(prefers-reduced-motion:reduce){.hero-stars i{animation:none;opacity:.36}}
 @media(forced-colors:active){.hero h1{background:none;color:CanvasText}.hero-stars{display:none}}
+.detail-window{position:relative}
+#detail-roi-preview{position:absolute;inset:0;object-fit:cover}
+#detail-roi-preview[hidden]{display:none}
+img[data-figure]:not([src]){color:transparent}
