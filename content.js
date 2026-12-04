@@ -21,7 +21,12 @@ authorLinks:{
   'Feng Xu':'https://scholar.google.com/citations?user=i-N1K9oAAAAJ&hl=en',
   'Junchi Yan':'https://scholar.google.com/citations?user=ga230VoAAAAJ',
 },
-resources:{Paper:null,Code:null,Dataset:null,Model:null},
+resources:{
+  Paper:'https://arxiv.org/abs/2612.06315',
+  Code:'https://github.com/VisionXLab/ControlEarth',
+  Dataset:'https://huggingface.co/datasets/conquer997/ControlEarth-4K',
+  // Model: '', // 模型公开时取消注释并填入链接，恢复页尾按钮。
+},
 scenes:[
 {name:'Industrial district',key:'harbour',source:'iSAID_P2766_00.png'},
 {name:'Logistics · Christchurch',key:'christchurch',source:'AIRS_christchurch_173_13.png'},
@@ -47,8 +52,14 @@ details:[
 ],
 // Corrected author-supplied record: Flood / SegFormer / few-shot / 3x = 62.85 / 77.67.
 floodFewShot:{baseline:[58.81,74.16],threeTimes:[62.85,77.67],fourTimes:[63.81,77.93]},
-get citation(){
-  const names=this.authors.map(name=>{const i=name.lastIndexOf(' ');return name.slice(i+1)+', '+name.slice(0,i);});
-  return '@misc{controlearth,\n  title = {'+this.title+'},\n  author = {'+names.join(' and ')+'}\n}';
-}
+// 引用保留 arXiv 导出的署名，不随网页展示设置改变。
+citation:`@misc{ye2026controlearthcontrollableultrahighresolutionimage,
+  title={ControlEarth: Controllable Ultra-High-Resolution Image Generation for Earth Observation},
+  author={Ziqi Ye and Zepeng Xin and Zhen Zou and Danfeng Li and Ziyang Gong and Hongruixuan Chen and Di Wang and Xiaoxing Hu and Dongshuo Yin and Zhihang Zhong and Yue Zhou and Xiangyong Cao and Xue Yang and Yansheng Li and Haifeng Li and Feng Xu and Haipeng Wang and Junchi Yan},
+  year={2026},
+  eprint={2612.06315},
+  archivePrefix={arXiv},
+  primaryClass={cs.CV},
+  url={https://arxiv.org/abs/2612.06315},
+}`
 };
